@@ -1,80 +1,69 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { seo, site } from "@/content/site";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://rahulshakya.com"),
-
+  metadataBase: new URL(site.url),
   title: {
-    default: "Rahul Shakya — AI Engineer & Full Stack Developer",
-    template: "%s | Rahul Shakya",
+    default: seo.title,
+    template: `%s | ${site.name}`,
   },
-
-  description:
-    "Rahul Shakya builds AI-powered web applications, containerized backend systems, intelligent automation tools, and modern full-stack products using Next.js, FastAPI, Docker, PostgreSQL, and AI agents.",
-
-  keywords: [
-    "Rahul Shakya AI Engineer",
-    "Rahul Shakya Full Stack Developer",
-    "Next.js Developer India",
-    "FastAPI Developer",
-    "Docker Developer",
-    "AI Automation Engineer",
-    "Containerized Web Applications",
-    "Enterprise AI Solutions",
-  ],
-
-  authors: [{ name: "Rahul Shakya" }],
-  creator: "Rahul Shakya",
-  publisher: "Rahul Shakya",
-
+  description: seo.description,
+  keywords: seo.keywords,
+  authors: [{ name: site.name }],
+  creator: site.name,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: seo.title,
+    description: seo.shortDescription,
+    url: "/",
+    siteName: site.name,
+    locale: "en_US",
+    type: "profile",
+  },
+  twitter: {
+    card: "summary",
+    title: seo.title,
+    description: seo.shortDescription,
+    ...(site.twitterHandle ? { creator: site.twitterHandle } : {}),
+  },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
   },
-
-  alternates: {
-    canonical: "https://rahulshakya.dev",
-  },
-
-  openGraph: {
-    title: "Rahul Shakya — AI Engineer & Full Stack Developer",
-    description:
-      "Building blazing-fast AI products, modern SaaS applications, intelligent agents, and scalable backend architecture.",
-    url: "https://rahulshakya.dev",
-    siteName: "Rahul Shakya",
-    locale: "en_US",
-    type: "website",
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: "Rahul Shakya — AI Engineer",
-    description:
-      "AI Engineer building intelligent web products with Next.js, FastAPI, Docker, PostgreSQL and AI agents.",
-    creator: "@nextgenrahul",
-  },
-
-  category: "technology",
 };
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2e9e2" },
+    { media: "(prefers-color-scheme: dark)", color: "#1d1c21" },
+  ],
+};
+
+/**
+ * Runs while the HTML is parsed, before first paint, so a saved dark theme
+ * never flashes light. Light is the default when nothing is stored or
+ * storage is blocked.
+ */
+const themeScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
+  THEME_STORAGE_KEY,
+)});if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
 
 export default function RootLayout({
   children,
@@ -84,9 +73,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-theme="light"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable}`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>{children}</body>
     </html>
   );
 }

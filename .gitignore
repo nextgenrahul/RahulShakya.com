@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design tool preview runtime (reference only, never shipped)
+design-reference/support.js

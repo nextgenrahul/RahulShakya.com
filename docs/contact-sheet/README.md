@@ -13,7 +13,8 @@ The secret never reaches the visitor's browser.
 ## Requirements
 
 - A Google account that owns the sheet.
-- The sheet with a tab named exactly `Messages`.
+- The sheet with a tab named exactly `portfolioWebsite` (or change `SHEET_NAME`
+  at the top of `Code.gs` to match your tab), columns: Date | Name | Gmail | Description.
 - Two environment variables on the server running the website:
   `CONTACT_SHEET_URL` and `CONTACT_SHEET_SECRET` (see `frontend/.env.example`).
 - Nothing to install: no extra npm packages.
@@ -23,8 +24,8 @@ and 20,000 script runs per day. Plenty for a portfolio.
 
 ## Setup (one time)
 
-1. **Sheet.** Rename a tab to `Messages`. Row 1 headers:
-   `Date | Name | Email | Company | Message`.
+1. **Sheet.** Use the `portfolioWebsite` tab (columns A–D: Date, Name,
+   Gmail, Description). Company, if given, is added to the Description.
 2. **Script.** In the sheet: Extensions → Apps Script. Replace the editor
    contents with [`Code.gs`](./Code.gs) and save.
 3. **Secret.** Apps Script → ⚙️ Project Settings → Script Properties →
@@ -48,7 +49,11 @@ and 20,000 script runs per day. Plenty for a portfolio.
 
 ## Test
 
-Send a message from the site. You should see "Message sent ✓", a new row in
+First, in the Apps Script editor, choose `testSetup` in the function list next
+to **Run** and click Run. It adds a test row and emails you, and the log says
+whether `SECRET` is set. If that works, the sheet side is fine.
+
+Then send a message from the site. You should see "Message sent ✓", a new row in
 the sheet, and an email in your inbox.
 
 ## If you change Code.gs later
@@ -62,6 +67,7 @@ new URL, and you'd have to update `CONTACT_SHEET_URL`.)
 | What you see | Likely cause |
 |---|---|
 | Form opens the email app instead of sending | The two env variables are missing on that server, or it wasn't restarted |
-| "Couldn't be delivered right now" | Wrong URL, `SECRET` mismatch, tab not named `Messages`, or the deployment isn't set to "Anyone". Check the server log line starting `[contact]` |
+| "Couldn't be delivered right now" | Wrong URL, `SECRET` mismatch, tab name doesn't match `SHEET_NAME`, or the deployment isn't set to "Anyone". Check the server log line starting `[contact]` |
+| Rows typed into the sheet by hand don't send email | Expected: email is sent only for messages that come from the website (or `testSetup`) |
 | Row saved but no email | `NOTIFY_EMAIL` empty, daily email quota reached, or mail permission not granted |
 | "Too many messages" | More than 5 messages in 10 minutes from one address (spam protection) |

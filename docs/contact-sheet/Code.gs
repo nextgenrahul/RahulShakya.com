@@ -12,6 +12,9 @@
  * The optional company is added to the Description.
  */
 
+// The spreadsheet ID from its URL: docs.google.com/spreadsheets/d/<THIS PART>/edit
+// Opening by ID works whether this script is attached to the sheet or is a separate project.
+const SHEET_ID = "19uc4_l08sdd2HO8whY50RLnqvfqk1HR4pLaCyRN0jgw";
 const SHEET_NAME = "portfolioWebsite"; // the tab name at the bottom of the sheet
 const NOTIFY_EMAIL = "rahulshakya7685@gmail.com"; // gets a copy of every message; set "" to turn off
 
@@ -41,7 +44,7 @@ function saveMessage(data) {
   const message = clean(data.message, 5000);
   if (!name || !email || !message) return { ok: false, error: "missing fields" };
 
-  const sheet = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
+  const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
   if (!sheet) return { ok: false, error: "sheet tab '" + SHEET_NAME + "' not found" };
 
   const description = company ? message + "\n\nCompany: " + company : message;
